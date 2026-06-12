@@ -4,27 +4,25 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>聲入其境 - 線上影片配音工作室</title>
-    <!-- 引入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- 引入 Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body class="min-h-screen bg-slate-900 text-slate-100 font-sans">
 
-    <!-- Header -->
-    <header class="bg-slate-800 border-b border-slate-700 py-4 px-6 shadow-md flex items-center justify-between">
+    <header class="bg-slate-800 border-b border-slate-700 py-4 px-6 shadow-md flex items-center justify-between z-10 relative">
         <div class="flex items-center gap-2">
             <i data-lucide="mic" class="text-blue-400 w-6 h-6"></i>
             <h1 class="text-xl font-bold tracking-wider">聲入其境 <span class="text-sm font-normal text-slate-400 ml-2">線上影片配音工作室</span></h1>
         </div>
+        <button id="show-export-btn" class="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-lg flex items-center gap-2 transition-colors text-sm font-medium shadow-sm">
+            <i data-lucide="video" class="w-4 h-4"></i> 匯出影片說明
+        </button>
     </header>
 
-    <main class="max-w-6xl mx-auto p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <main class="max-w-6xl mx-auto p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         
-        <!-- 左側：影片播放與輸入區 -->
-        <div class="lg:col-span-2 space-y-4">
+        <div class="lg:col-span-7 space-y-4 sticky top-6">
             <div class="bg-slate-800 p-4 rounded-xl shadow-lg border border-slate-700">
-                <label class="block text-sm font-medium text-slate-300 mb-2">步驟 1：匯入 YouTube 影片</label>
                 <div class="flex gap-2">
                     <div class="relative flex-1">
                         <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -47,96 +45,68 @@
             </div>
 
             <div class="bg-slate-800 rounded-xl shadow-lg border border-slate-700 overflow-hidden aspect-video relative flex items-center justify-center">
-                <!-- 尚未載入影片的空狀態 -->
                 <div id="empty-state" class="text-slate-500 flex flex-col items-center w-full h-full justify-center">
                     <i data-lucide="video" class="w-12 h-12 mb-2 opacity-50"></i>
                     <p>請先載入影片以開始配音</p>
                 </div>
 
-                <!-- 影片播放器容器 -->
                 <div id="player-wrapper" class="w-full h-full relative hidden">
                     <div id="yt-player" class="w-full h-full absolute inset-0"></div>
                     
-                    <!-- 錯誤訊息遮罩 (無依賴 alert) -->
                     <div id="error-overlay" class="hidden absolute inset-0 bg-slate-900/95 flex flex-col items-center justify-center text-center p-6 z-20 backdrop-blur-sm">
                         <i data-lucide="alert-circle" class="w-12 h-12 text-red-500 mb-4"></i>
                         <h3 class="text-lg font-bold text-red-400 mb-2">載入失敗</h3>
                         <p id="error-msg" class="text-slate-300 max-w-sm mb-6"></p>
-                        <button 
-                            id="reset-btn"
-                            class="px-5 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg transition-colors font-medium"
-                        >
-                            重新輸入網址
-                        </button>
+                        <button id="reset-btn" class="px-5 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg transition-colors font-medium">重新輸入網址</button>
                     </div>
 
-                    <!-- 浮動提示 -->
-                    <div id="mute-notice" class="absolute top-2 right-2 bg-black/60 text-white text-xs px-2 py-1 rounded backdrop-blur-sm flex items-center gap-1 pointer-events-none z-10">
-                        <i data-lucide="volume-2" class="w-3 h-3 text-green-400"></i> 系統已自動將原影片靜音
+                    <div class="absolute top-2 right-2 bg-black/60 text-white text-xs px-2 py-1 rounded backdrop-blur-sm flex items-center gap-1 pointer-events-none z-10">
+                        <i data-lucide="volume-2" class="w-3 h-3 text-green-400"></i> 原音已靜音
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- 右側：控制面板 -->
-        <div class="space-y-4">
-            <div class="bg-slate-800 p-6 rounded-xl shadow-lg border border-slate-700 flex flex-col items-center justify-center h-full min-h-[400px]">
-                <h2 class="text-lg font-medium text-slate-200 mb-6 w-full border-b border-slate-700 pb-2 text-center">步驟 2：錄製配音</h2>
-                
-                <p class="text-sm text-slate-400 mb-8 text-center">
-                    您可以隨時調整左側影片的進度。<br/>點擊錄音後，影片將自動開始播放。
+        <div class="lg:col-span-5 space-y-4">
+            
+            <div class="bg-slate-800 p-6 rounded-xl shadow-lg border border-slate-700 flex flex-col items-center justify-center">
+                <p class="text-sm text-slate-400 mb-6 text-center">
+                    調整左側影片進度，點擊麥克風開始錄製一段配音。
                 </p>
 
-                <!-- 錄音按鈕 -->
-                <div class="mb-8 relative flex justify-center w-full">
+                <div class="mb-6 relative flex justify-center w-full">
                     <div id="recording-ping" class="hidden absolute -inset-4 bg-red-500/20 rounded-full animate-ping"></div>
                     <button
                         id="record-btn"
                         disabled
-                        class="relative z-10 w-24 h-24 rounded-full flex items-center justify-center transition-all shadow-xl bg-slate-700 text-slate-500 cursor-not-allowed"
+                        class="relative z-10 w-20 h-20 rounded-full flex items-center justify-center transition-all shadow-xl bg-slate-700 text-slate-500 cursor-not-allowed"
                     >
-                        <i id="icon-mic" data-lucide="mic" class="w-10 h-10 block"></i>
-                        <i id="icon-stop" data-lucide="square" class="w-8 h-8 fill-current hidden"></i>
+                        <i id="icon-mic" data-lucide="mic" class="w-8 h-8 block"></i>
+                        <i id="icon-stop" data-lucide="square" class="w-6 h-6 fill-current hidden"></i>
                     </button>
                 </div>
-                <div class="h-6 mb-6 font-medium tracking-widest text-sm">
+                <div class="h-6 font-medium tracking-widest text-sm">
                     <span id="status-recording" class="text-red-400 animate-pulse hidden">● 錄音中...</span>
                     <span id="status-ready" class="text-slate-500">準備就緒</span>
                 </div>
+            </div>
 
-                <!-- 音檔結果區 -->
-                <div id="result-area" class="w-full bg-slate-900 p-4 rounded-lg border border-slate-700 space-y-3 hidden">
-                    <audio id="audio-player" class="hidden"></audio>
-                    
-                    <button
-                        id="preview-btn"
-                        class="w-full py-2.5 bg-green-600 hover:bg-green-500 text-white rounded-lg flex items-center justify-center gap-2 transition-colors font-medium"
-                    >
-                        <i data-lucide="play" class="w-4 h-4 fill-current"></i> 同步播放預覽
-                    </button>
-                    
-                    <div class="grid grid-cols-2 gap-2">
-                        <a
-                            id="download-link"
-                            href="#"
-                            class="py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg flex items-center justify-center gap-2 transition-colors text-sm"
-                        >
-                            <i data-lucide="download" class="w-4 h-4"></i> 下載錄音檔
-                        </a>
-                        
-                        <button
-                            id="show-export-btn"
-                            class="py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-lg flex items-center justify-center gap-2 transition-colors text-sm"
-                        >
-                            <i data-lucide="video" class="w-4 h-4"></i> 匯出配音影片
-                        </button>
+            <div class="bg-slate-800 p-4 rounded-xl shadow-lg border border-slate-700 min-h-[250px] max-h-[500px] overflow-y-auto custom-scrollbar">
+                <h3 class="text-slate-200 font-medium border-b border-slate-700 pb-2 mb-4 flex items-center gap-2">
+                    <i data-lucide="list-video" class="w-5 h-5 text-blue-400"></i> 錄音片段清單
+                </h3>
+                
+                <div id="segments-container" class="space-y-3">
+                    <div id="empty-segments" class="text-center text-slate-500 text-sm py-8">
+                        尚未錄製任何片段
                     </div>
                 </div>
             </div>
         </div>
     </main>
 
-    <!-- 匯出影片說明 Modal -->
+    <audio id="audio-player" class="hidden"></audio>
+
     <div id="export-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
         <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 max-w-md w-full shadow-2xl">
             <div class="flex justify-between items-start mb-4">
@@ -147,92 +117,61 @@
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-            
             <div class="text-slate-300 space-y-4 text-sm leading-relaxed">
-                <p>
-                    受限於瀏覽器的安全性原則 (CORS) 以及 YouTube 的服務條款，網頁端<strong>無法直接為您合成並下載 YouTube 影片檔案</strong>。
-                </p>
                 <div class="bg-slate-900 p-4 rounded-lg border border-slate-700">
-                    <p class="font-medium text-white mb-2">💡 請按照以下步驟完成您的配音作品：</p>
+                    <p class="font-medium text-white mb-2">💡 請按照以下步驟完成後製：</p>
                     <ol class="list-decimal list-inside space-y-2 text-slate-400">
-                        <li>點擊面板上的 <span class="text-slate-200">「下載錄音檔」</span> 將您的聲音保存至電腦。</li>
-                        <li>使用合法的第三方工具下載原 YouTube 影片檔案。</li>
-                        <li>開啟影片剪輯軟體（如：<span class="text-slate-200">剪映、CapCut、Premiere</span>）。</li>
-                        <li>將影片與錄音檔匯入，<span class="text-red-400">關閉影片的原音軌</span>，調整對齊您的錄音檔。</li>
-                        <li>最後從剪輯軟體中輸出最終影片！</li>
+                        <li>點擊各片段右側的下載按鈕，將音檔存入電腦。</li>
+                        <li>使用第三方工具下載原 YouTube 影片檔案。</li>
+                        <li>開啟剪輯軟體（如：<span class="text-slate-200">剪映、CapCut、Premiere</span>）。</li>
+                        <li>將影片匯入，<span class="text-red-400">關閉影片原音軌</span>。</li>
+                        <li>匯入您的各段錄音檔，依照檔名或您記錄的時間點對齊位置。</li>
+                        <li>輸出最終影片！</li>
                     </ol>
                 </div>
             </div>
-            
-            <button
-                id="understand-btn"
-                class="mt-6 w-full py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-colors"
-            >
-                我明白了
-            </button>
+            <button id="understand-btn" class="mt-6 w-full py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-colors">我明白了</button>
         </div>
     </div>
 
-    <!-- 麥克風被封鎖的錯誤 Modal -->
     <div id="mic-error-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-        <div class="bg-slate-800 border border-red-900 rounded-2xl p-6 max-w-md w-full shadow-2xl relative">
-            <div class="flex flex-col items-center text-center mb-4">
-                <i data-lucide="mic-off" class="w-16 h-16 text-red-500 mb-4"></i>
-                <h3 class="text-xl font-bold text-red-400 mb-2">無法存取麥克風</h3>
-                <p class="text-slate-300 text-sm leading-relaxed mb-4">
-                    偵測到您的網頁環境（例如：Google 協作平台）<b>強制封鎖了麥克風權限</b>，導致錄音功能無法啟動。
-                </p>
-                <div class="bg-slate-900 p-4 rounded-lg border border-slate-700 w-full text-left text-sm text-slate-400">
-                    <p class="text-white font-medium mb-2">💡 解決方案：</p>
-                    這類受限環境無法執行麥克風。<br/>請將此程式碼免費部署至 <a href="https://pages.github.com/" target="_blank" class="text-blue-400 underline hover:text-blue-300">GitHub Pages</a>、<a href="https://vercel.com/" target="_blank" class="text-blue-400 underline hover:text-blue-300">Vercel</a>，或直接在電腦上儲存為 <code>.html</code> 檔案並雙擊使用瀏覽器開啟。
-                </div>
-            </div>
-            <button
-                id="close-mic-error-btn"
-                class="mt-4 w-full py-2.5 bg-slate-700 hover:bg-slate-600 text-white rounded-lg font-medium transition-colors"
-            >
-                關閉提示
-            </button>
+        <div class="bg-slate-800 border border-red-900 rounded-2xl p-6 max-w-md w-full shadow-2xl text-center">
+            <i data-lucide="mic-off" class="w-16 h-16 text-red-500 mx-auto mb-4"></i>
+            <h3 class="text-xl font-bold text-red-400 mb-2">無法存取麥克風</h3>
+            <p class="text-slate-300 text-sm mb-6">請確認您的網址是 https 開頭（如 GitHub Pages），並已允許瀏覽器存取麥克風。</p>
+            <button id="close-mic-error-btn" class="w-full py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg font-medium transition-colors">關閉</button>
         </div>
     </div>
 
-    <!-- YouTube API 載入 -->
     <script src="https://www.youtube.com/iframe_api"></script>
 
-    <!-- 主要程式邏輯 -->
     <script>
-        // 初始化 Icons
         lucide.createIcons();
 
-        // 狀態變數
+        // 狀態與資料
         let ytPlayer = null;
         let currentVideoId = null;
         let isRecording = false;
-        let recordStartTime = 0;
+        let currentRecordStartTime = 0;
         let mediaRecorder = null;
         let audioChunks = [];
-        let objectUrl = null;
+        let segments = []; // 儲存所有錄音片段的陣列
+        let currentlyPlayingId = null; // 當前正在預覽的片段 ID
 
-        // DOM 元素參考
-        const urlInput = document.getElementById('yt-url-input');
-        const loadBtn = document.getElementById('load-btn');
-        const emptyState = document.getElementById('empty-state');
-        const playerWrapper = document.getElementById('player-wrapper');
-        const errorOverlay = document.getElementById('error-overlay');
-        const errorMsg = document.getElementById('error-msg');
-        const resetBtn = document.getElementById('reset-btn');
+        // DOM 元素
+        const ytInput = document.getElementById('yt-url-input');
         const recordBtn = document.getElementById('record-btn');
-        const iconMic = document.getElementById('icon-mic');
-        const iconStop = document.getElementById('icon-stop');
-        const recordingPing = document.getElementById('recording-ping');
-        const statusRecording = document.getElementById('status-recording');
-        const statusReady = document.getElementById('status-ready');
-        const resultArea = document.getElementById('result-area');
         const audioPlayer = document.getElementById('audio-player');
-        const previewBtn = document.getElementById('preview-btn');
-        const downloadLink = document.getElementById('download-link');
-        const exportModal = document.getElementById('export-modal');
-        const micErrorModal = document.getElementById('mic-error-modal');
+        const segmentsContainer = document.getElementById('segments-container');
+        const emptySegments = document.getElementById('empty-segments');
+
+        // 時間格式化工具 (秒轉 mm:ss)
+        function formatTime(seconds) {
+            if (isNaN(seconds) || seconds < 0) return "00:00";
+            const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const s = Math.floor(seconds % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
 
         // 提取 YouTube Video ID
         function extractVideoID(url) {
@@ -242,18 +181,20 @@
         }
 
         // 載入影片邏輯
-        loadBtn.addEventListener('click', () => {
-            const id = extractVideoID(urlInput.value);
+        document.getElementById('load-btn').addEventListener('click', () => {
+            const id = extractVideoID(ytInput.value);
             if (id) {
                 currentVideoId = id;
-                emptyState.classList.add('hidden');
-                playerWrapper.classList.remove('hidden');
-                errorOverlay.classList.add('hidden');
-                resultArea.classList.add('hidden'); // 隱藏舊錄音
+                document.getElementById('empty-state').classList.add('hidden');
+                document.getElementById('player-wrapper').classList.remove('hidden');
+                document.getElementById('error-overlay').classList.add('hidden');
                 
-                // 啟用錄音按鈕外觀
+                // 清空舊的片段
+                segments = [];
+                renderSegments();
+
                 recordBtn.disabled = false;
-                recordBtn.className = "relative z-10 w-24 h-24 rounded-full flex items-center justify-center transition-all shadow-xl bg-blue-600 hover:bg-blue-500 text-white hover:scale-105";
+                recordBtn.className = "relative z-10 w-20 h-20 rounded-full flex items-center justify-center transition-all shadow-xl bg-blue-600 hover:bg-blue-500 text-white hover:scale-105";
 
                 if (ytPlayer) {
                     ytPlayer.loadVideoById(currentVideoId);
@@ -263,101 +204,80 @@
                         width: '100%',
                         videoId: currentVideoId,
                         host: 'https://www.youtube-nocookie.com',
-                        playerVars: {
-                            'playsinline': 1,
-                            'mute': 1,
-                            'controls': 1,
-                            'rel': 0,
-                            'origin': window.location.origin
-                        },
+                        playerVars: { 'playsinline': 1, 'mute': 1, 'controls': 1, 'rel': 0, 'origin': window.location.origin },
                         events: {
-                            'onError': onPlayerError
+                            'onError': (e) => {
+                                document.getElementById('error-overlay').classList.remove('hidden');
+                                recordBtn.disabled = true;
+                                recordBtn.className = "relative z-10 w-20 h-20 rounded-full flex items-center justify-center transition-all shadow-xl bg-slate-700 text-slate-500 cursor-not-allowed";
+                            }
                         }
                     });
                 }
             } else {
-                // 不依賴 alert 的網址錯誤提示
-                emptyState.classList.add('hidden');
-                playerWrapper.classList.remove('hidden');
-                errorMsg.innerText = '請輸入有效的 YouTube 網址\n(例如: https://www.youtube.com/watch?v=...)';
-                errorOverlay.classList.remove('hidden');
-                
-                recordBtn.disabled = true;
-                recordBtn.className = "relative z-10 w-24 h-24 rounded-full flex items-center justify-center transition-all shadow-xl bg-slate-700 text-slate-500 cursor-not-allowed";
+                alert('請輸入有效的 YouTube 網址');
             }
         });
 
-        // 處理播放器錯誤
-        function onPlayerError(event) {
-            let msg = `無法播放影片 (錯誤碼: ${event.data})`;
-            if (event.data === 2) msg = '影片網址或 ID 無效。';
-            else if (event.data === 100) msg = '找不到該影片，可能已被移除或設為私人。';
-            else if (event.data === 101 || event.data === 150 || event.data === 153) msg = '版權限制：影片擁有者禁止在其他網站上嵌入播放此影片。請嘗試其他影片。';
-            
-            errorMsg.innerText = msg;
-            errorOverlay.classList.remove('hidden');
-            
-            // 禁用錄音按鈕
-            recordBtn.disabled = true;
-            recordBtn.className = "relative z-10 w-24 h-24 rounded-full flex items-center justify-center transition-all shadow-xl bg-slate-700 text-slate-500 cursor-not-allowed";
-        }
-
-        // 重新載入按鈕
-        resetBtn.addEventListener('click', () => {
+        document.getElementById('reset-btn').addEventListener('click', () => {
             currentVideoId = null;
-            urlInput.value = '';
-            errorOverlay.classList.add('hidden');
-            playerWrapper.classList.add('hidden');
-            emptyState.classList.remove('hidden');
-            if (ytPlayer && ytPlayer.stopVideo) {
-                ytPlayer.stopVideo();
-            }
+            ytInput.value = '';
+            document.getElementById('error-overlay').classList.add('hidden');
+            document.getElementById('player-wrapper').classList.add('hidden');
+            document.getElementById('empty-state').classList.remove('hidden');
         });
 
         // 錄音邏輯
         recordBtn.addEventListener('click', async () => {
             if (recordBtn.disabled) return;
-
-            if (isRecording) {
-                stopRecording();
-            } else {
-                await startRecording();
-            }
+            if (isRecording) stopRecording();
+            else await startRecording();
         });
 
         async function startRecording() {
-            // 檢查瀏覽器或 iframe 環境是否完全封鎖媒體裝置 (Google 協作平台會觸發此處)
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                micErrorModal.classList.remove('hidden');
+                document.getElementById('mic-error-modal').classList.remove('hidden');
                 return;
             }
+
+            // 如果正在預覽某段音檔，先停止它
+            audioPlayer.pause();
+            currentlyPlayingId = null;
+            renderSegments(); // 更新 UI 停止播放動畫
 
             try {
                 const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
                 mediaRecorder = new MediaRecorder(stream);
                 audioChunks = [];
                 
-                mediaRecorder.ondataavailable = (event) => {
-                    if (event.data.size > 0) {
-                        audioChunks.push(event.data);
-                    }
-                };
+                mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); };
                 
                 mediaRecorder.onstop = () => {
                     const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
-                    if(objectUrl) URL.revokeObjectURL(objectUrl); // 釋放舊記憶體
-                    objectUrl = URL.createObjectURL(audioBlob);
+                    const url = URL.createObjectURL(audioBlob);
                     
-                    audioPlayer.src = objectUrl;
-                    downloadLink.href = objectUrl;
-                    downloadLink.download = `dubbing_${new Date().getTime()}.webm`;
+                    // 計算影片經過的時間作為長度
+                    let duration = 0;
+                    if (ytPlayer && ytPlayer.getCurrentTime) {
+                        duration = ytPlayer.getCurrentTime() - currentRecordStartTime;
+                    }
+                    if (duration < 0) duration = 0;
+
+                    // 將新片段加入陣列
+                    segments.push({
+                        id: Date.now().toString(),
+                        url: url,
+                        startTime: currentRecordStartTime,
+                        duration: duration
+                    });
                     
-                    resultArea.classList.remove('hidden');
+                    // 按照影片開始時間排序
+                    segments.sort((a, b) => a.startTime - b.startTime);
+                    renderSegments();
                 };
                 
-                // 記錄當下時間並播放影片
                 if (ytPlayer && ytPlayer.getCurrentTime) {
-                    recordStartTime = ytPlayer.getCurrentTime() || 0;
+                    currentRecordStartTime = ytPlayer.getCurrentTime() || 0;
                     ytPlayer.playVideo();
                 }
 
@@ -366,9 +286,8 @@
                 updateRecordingUI();
 
             } catch (err) {
-                // 如果使用者拒絕權限，或環境限制
                 console.error(err);
-                micErrorModal.classList.remove('hidden');
+                document.getElementById('mic-error-modal').classList.remove('hidden');
             }
         }
 
@@ -377,63 +296,142 @@
                 mediaRecorder.stop();
                 isRecording = false;
                 updateRecordingUI();
-                
-                if (ytPlayer && ytPlayer.pauseVideo) {
-                    ytPlayer.pauseVideo();
-                }
-                
-                // 關閉麥克風使用權限
+                if (ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo();
                 mediaRecorder.stream.getTracks().forEach(track => track.stop());
             }
         }
 
         function updateRecordingUI() {
+            const iconMic = document.getElementById('icon-mic');
+            const iconStop = document.getElementById('icon-stop');
+            const ping = document.getElementById('recording-ping');
+            const statRec = document.getElementById('status-recording');
+            const statRdy = document.getElementById('status-ready');
+
             if (isRecording) {
-                recordBtn.className = "relative z-10 w-24 h-24 rounded-full flex items-center justify-center transition-all shadow-xl bg-red-500 hover:bg-red-600 text-white scale-110";
-                iconMic.classList.add('hidden');
-                iconStop.classList.remove('hidden');
-                recordingPing.classList.remove('hidden');
-                statusReady.classList.add('hidden');
-                statusRecording.classList.remove('hidden');
+                recordBtn.className = "relative z-10 w-20 h-20 rounded-full flex items-center justify-center transition-all shadow-xl bg-red-500 hover:bg-red-600 text-white scale-110";
+                iconMic.classList.add('hidden'); iconStop.classList.remove('hidden');
+                ping.classList.remove('hidden'); statRdy.classList.add('hidden'); statRec.classList.remove('hidden');
             } else {
-                recordBtn.className = "relative z-10 w-24 h-24 rounded-full flex items-center justify-center transition-all shadow-xl bg-blue-600 hover:bg-blue-500 text-white hover:scale-105";
-                iconMic.classList.remove('hidden');
-                iconStop.classList.add('hidden');
-                recordingPing.classList.add('hidden');
-                statusReady.classList.remove('hidden');
-                statusRecording.classList.add('hidden');
+                recordBtn.className = "relative z-10 w-20 h-20 rounded-full flex items-center justify-center transition-all shadow-xl bg-blue-600 hover:bg-blue-500 text-white hover:scale-105";
+                iconMic.classList.remove('hidden'); iconStop.classList.add('hidden');
+                ping.classList.add('hidden'); statRdy.classList.remove('hidden'); statRec.classList.add('hidden');
             }
         }
 
-        // 預覽邏輯
-        previewBtn.addEventListener('click', () => {
-            if (ytPlayer && objectUrl) {
-                ytPlayer.seekTo(recordStartTime, true);
-                ytPlayer.playVideo();
-                
-                audioPlayer.currentTime = 0;
-                audioPlayer.play();
+        // 渲染片段清單 UI
+        function renderSegments() {
+            if (segments.length === 0) {
+                emptySegments.classList.remove('hidden');
+                segmentsContainer.innerHTML = '';
+                segmentsContainer.appendChild(emptySegments);
+                return;
             }
+
+            emptySegments.classList.add('hidden');
+            segmentsContainer.innerHTML = '';
+
+            segments.forEach((seg, index) => {
+                const isPlaying = currentlyPlayingId === seg.id;
+                
+                const card = document.createElement('div');
+                card.className = `p-3 rounded-lg border flex items-center justify-between transition-colors ${
+                    isPlaying ? 'bg-green-900/40 border-green-700' : 'bg-slate-900 border-slate-700 hover:bg-slate-800'
+                }`;
+
+                card.innerHTML = `
+                    <div class="flex flex-col">
+                        <span class="text-sm font-medium text-slate-200 flex items-center gap-2">
+                            ${isPlaying ? '<span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>' : ''}
+                            片段 ${index + 1}
+                        </span>
+                        <span class="text-xs text-slate-400 mt-1">
+                            時間點: ${formatTime(seg.startTime)} / 長度: ${seg.duration.toFixed(1)} 秒
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="playSegment('${seg.id}')" class="p-2 rounded-md ${isPlaying ? 'bg-green-700 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600 hover:text-white'} transition-colors" title="播放/預覽">
+                            <i data-lucide="${isPlaying ? 'square' : 'play'}" class="w-4 h-4 ${isPlaying ? 'fill-current' : ''}"></i>
+                        </button>
+                        <a href="${seg.url}" download="dubbing_segment_${index+1}.webm" class="p-2 rounded-md bg-slate-700 text-slate-300 hover:bg-blue-600 hover:text-white transition-colors" title="下載此片段">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                        </a>
+                        <button onclick="deleteSegment('${seg.id}')" class="p-2 rounded-md bg-slate-700 text-slate-300 hover:bg-red-600 hover:text-white transition-colors" title="刪除此片段">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `;
+                segmentsContainer.appendChild(card);
+            });
+
+            lucide.createIcons();
+        }
+
+        // 播放特定片段
+        window.playSegment = function(id) {
+            // 如果點擊的是正在播放的片段，則停止播放
+            if (currentlyPlayingId === id) {
+                audioPlayer.pause();
+                if (ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo();
+                currentlyPlayingId = null;
+                renderSegments();
+                return;
+            }
+
+            const seg = segments.find(s => s.id === id);
+            if (!seg || !ytPlayer) return;
+
+            currentlyPlayingId = id;
+            renderSegments(); // 更新按鈕狀態為播放中
+
+            // 影片跳轉並播放
+            ytPlayer.seekTo(seg.startTime, true);
+            ytPlayer.playVideo();
+
+            // 音檔從頭播放
+            audioPlayer.src = seg.url;
+            audioPlayer.currentTime = 0;
+            audioPlayer.play();
+        };
+
+        // 當音檔播放完畢時
+        audioPlayer.addEventListener('ended', () => {
+            // 影片自動暫停
+            if (ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo();
+            currentlyPlayingId = null;
+            renderSegments(); // 恢復按鈕狀態
         });
 
-        // 匯出影片 Modal 邏輯
-        document.getElementById('show-export-btn').addEventListener('click', () => {
-            exportModal.classList.remove('hidden');
-        });
-        
-        document.getElementById('close-modal-btn').addEventListener('click', () => {
-            exportModal.classList.add('hidden');
-        });
-        
-        document.getElementById('understand-btn').addEventListener('click', () => {
-            exportModal.classList.add('hidden');
-        });
+        // 刪除特定片段
+        window.deleteSegment = function(id) {
+            if (confirm('確定要刪除這個錄音片段嗎？')) {
+                if (currentlyPlayingId === id) {
+                    audioPlayer.pause();
+                    if (ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo();
+                    currentlyPlayingId = null;
+                }
+                // 釋放記憶體
+                const seg = segments.find(s => s.id === id);
+                if (seg) URL.revokeObjectURL(seg.url);
+                
+                segments = segments.filter(s => s.id !== id);
+                renderSegments();
+            }
+        };
 
-        // 麥克風錯誤 Modal 邏輯
-        document.getElementById('close-mic-error-btn').addEventListener('click', () => {
-            micErrorModal.classList.add('hidden');
-        });
-        
+        // Modal 控制
+        document.getElementById('show-export-btn').addEventListener('click', () => document.getElementById('export-modal').classList.remove('hidden'));
+        document.getElementById('close-modal-btn').addEventListener('click', () => document.getElementById('export-modal').classList.add('hidden'));
+        document.getElementById('understand-btn').addEventListener('click', () => document.getElementById('export-modal').classList.add('hidden'));
+        document.getElementById('close-mic-error-btn').addEventListener('click', () => document.getElementById('mic-error-modal').classList.add('hidden'));
+
     </script>
+    <style>
+        /* 滾動條美化 */
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background-color: #475569; border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background-color: #64748b; }
+    </style>
 </body>
 </html>
